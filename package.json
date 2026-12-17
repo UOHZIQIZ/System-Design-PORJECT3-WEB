@@ -1,0 +1,30 @@
+{
+  "name": "research",
+  "version": "3.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "check:db": "node --env-file=.env.local scripts/check-db.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "4.2.1",
+    "bcryptjs": "^3.0.3",
+    "lucide-react": "1.31.0",
+    "mongodb": "^7.10.1",
+    "next": "16.3.4",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwindcss": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}
