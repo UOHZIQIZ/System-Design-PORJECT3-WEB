@@ -1,5 +1,6 @@
 "use client";
 import Brand from "../Brand";
+import { isPages, clientPath, pageAccount } from "../session";
 import { useEffect, useState } from "react";
 const messages: Record<string, string> = {
   invalid: "Check your username and password length.",
@@ -154,6 +155,13 @@ export default function LoginForm({
               return fail("mismatch");
             if (busy) return e.preventDefault();
             setBusy(true);
+            if (isPages()) {
+              e.preventDefault();
+              void pageAccount(change ? "password" : register ? "register" : "sign-in", data).catch(() => {
+                setProblem("unavailable");
+                setBusy(false);
+              });
+            }
           }}
         >
           <input type="hidden" name="return_to" value={next} />
@@ -214,7 +222,7 @@ export default function LoginForm({
             : register
               ? "Already have an account? "
               : "New to Research? "}
-          <a href={change ? "/" : alternate}>
+          <a href={clientPath(change ? "/" : alternate)}>
             {change
               ? "Back to workspace"
               : register

@@ -1,6 +1,6 @@
 "use client";
 import Brand from "./Brand";
-import { workspaceFetch, setAccount } from "./session";
+import { workspaceFetch, setAccount, apiFetch, clientPath, isPages, pageAccount } from "./session";
 import ModalOverlay from "./ModalOverlay";
 import { useEffect, useState } from "react";
 import Collaboration from "./Collaboration";
@@ -24,10 +24,10 @@ export default function Home() {
     let current = "";
     async function check() {
       try {
-        const r = await fetch("/api/session", { cache: "no-store" });
+        const r = await apiFetch("/api/session");
         if (!active) return;
         if (r.status === 401) {
-          location.replace("/login?error=expired");
+          location.replace(clientPath("/login?error=expired&return_to=" + encodeURIComponent("/" + location.search)));
           return;
         }
         if (!r.ok) throw Error();
@@ -634,8 +634,8 @@ function Workspace({ username }: { username: string }) {
             <h2 id="settings-title">{t("Settings")}</h2>
             <div className="profile-row">
               <strong>@{username}</strong>
-              <a href="/login?mode=password">Change password</a>
-              <form method="post" action="/account/sign-out">
+              <a href={clientPath("/login?mode=password")}>Change password</a>
+              <form method="post" action="/account/sign-out" onSubmit={(e) => { if(isPages()) { e.preventDefault(); void pageAccount("sign-out").catch(() => alert("Could not sign out. Please try again.")); } }}>
                 <button type="submit">{t("Sign out")}</button>
               </form>
             </div>

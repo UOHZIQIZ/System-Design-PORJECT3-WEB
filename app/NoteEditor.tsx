@@ -1,5 +1,5 @@
 "use client";
-import { workspaceFetch, draftOwner } from "./session";
+import { workspaceFetch, draftOwner, mediaPath } from "./session";
 import { useEffect, useRef, useState } from "react";
 import {
   type Item,
@@ -181,7 +181,7 @@ export default function NoteEditor({
         citationStyle: style,
         sourceIds: [...new Set(documentCitations(imageDoc).map((c) => c.id))],
         images: (draft.images || []).filter((im: any) =>
-          currentImages.has(im.url),
+          currentImages.has(mediaPath(im.url)),
         ),
         updatedAt: new Date().toISOString(),
         versions: [version, ...(note.versions || [])].slice(0, 12),

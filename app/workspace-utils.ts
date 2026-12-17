@@ -1,3 +1,4 @@
+import { mediaPath, pagesBase } from "./session";
 export type Item = { id: string; kind: string; [key: string]: any };
 export function download(name: string, text: string, type = "text/plain") {
   const a = document.createElement("a");
@@ -51,7 +52,7 @@ export function sanitizeHTML(raw: string) {
           ? readCitation(el.getAttribute("data-citation"))
           : null;
       const href = el.getAttribute("href"),
-        src = el.getAttribute("src"),
+        src = el.getAttribute("src")?.replace(pagesBase + "/api/", "/api/"),
         align = (el as HTMLElement).style.textAlign,
         color = (el as HTMLElement).style.color,
         bg = (el as HTMLElement).style.backgroundColor;
@@ -76,7 +77,7 @@ export function sanitizeHTML(raw: string) {
           el.remove();
           continue;
         }
-        el.setAttribute("src", src);
+        el.setAttribute("src", mediaPath(src));
         el.setAttribute("alt", "");
       }
       if (["left", "center", "right", "justify"].includes(align))
@@ -98,7 +99,7 @@ export function initialHTML(note: Item) {
       .map(
         (im: any) =>
           '<figure><img src="' +
-          escapeHTML(im.url) +
+          escapeHTML(mediaPath(im.url)) +
           '"><figcaption>' +
           escapeHTML(im.caption || "") +
           "</figcaption></figure>",

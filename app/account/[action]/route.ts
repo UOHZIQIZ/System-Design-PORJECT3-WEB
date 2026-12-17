@@ -5,6 +5,8 @@ import { collection } from "../../../lib/storage";
 import {
   account,
   cookieName,
+  fromPages,
+  requestCookie,
   digest,
   origin,
   safeReturn,
@@ -13,7 +15,7 @@ import {
   usernamePattern,
 } from "../../../lib/accounts";
 
-function redirect(path: string, token?: string) {
+function redirectPage(path: string, token?: string) {
   const response = NextResponse.redirect(new URL(path, origin), 303);
   response.headers.set("Cache-Control", "no-store");
   if (token !== undefined)
@@ -34,7 +36,14 @@ export async function POST(
   if (!sameOrigin(request))
     return new Response("Check APP_ORIGIN", { status: 403 });
   const { action } = await context.params;
-  const cookie = request.headers.get("cookie");
+  const cookie = requestCookie(request);
+  function redirect(path: string, token?: string) {
+    if (fromPages(request)) return NextResponse.json(
+      { path, ...(token !== undefined ? { token } : {}) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+    return redirectPage(path, token);
+  }
   const register = action === "register";
   const change = action === "password";
   try {
@@ -133,7 +142,8 @@ export async function POST(
       expires: new Date(Date.now() + 28800000),
     });
     return redirect(next, token);
-  } catch {
+  } catch (error) {
+    console.error("Research account operation failed", error instanceof Error ? error.name : "UnknownError");
     return redirect("/login?error=unavailable");
   }
 }

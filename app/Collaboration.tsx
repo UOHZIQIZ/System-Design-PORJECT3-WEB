@@ -1,5 +1,5 @@
 "use client";
-import { workspaceFetch } from "./session";
+import { workspaceFetch, clientPath, mediaPath } from "./session";
 import { useEffect, useState } from "react";
 import { download, type Item } from "./workspace-utils";
 import {
@@ -262,7 +262,7 @@ export default function Collaboration({
         if (!result.ok || !result.data.shareToken) throw Error();
         token = result.data.shareToken;
       }
-      const link = new URL("/", location.origin);
+      const link = new URL(clientPath("/"), location.origin);
       link.searchParams.set("room", roomId);
       if (token) link.searchParams.set("invite", token);
       try {
@@ -354,10 +354,10 @@ export default function Collaboration({
               <a
                 className="collab-link"
                 href={
-                  "/login?return_to=" +
+                  clientPath("/login?return_to=" +
                   encodeURIComponent(
                     roomId ? "/" + location.search : "/?collaboration=1",
-                  )
+                  ))
                 }
                 target="_top"
               >
@@ -696,13 +696,13 @@ export default function Collaboration({
                     <div className="collab-member" key={f.id}>
                       <a
                         className="collab-link"
-                        href={
+                        href={mediaPath(
                           endpoint +
                           "/files?room=" +
                           encodeURIComponent(roomId) +
                           "&file=" +
                           encodeURIComponent(f.id)
-                        }
+                        )}
                         download
                       >
                         {f.name} ↓
