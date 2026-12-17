@@ -5,8 +5,8 @@ const cache = globalThis as typeof globalThis & {
 };
 
 async function connect() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("Set MONGODB_URI in .env.local");
+  const uri = process.env.MONGODB_URI || process.env.SD_P3_MONGODB_URI;
+  if (!uri) throw new Error("Set MONGODB_URI or SD_P3_MONGODB_URI in the server environment");
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8000 });
   try {
     await client.connect();
